@@ -7,6 +7,10 @@ import (
     "net/http"
 )
 
+func SimpleFactory(host string) Simple {
+    return Simple{"Hello", "World", host}
+}
+
 type Simple struct {
     Name        string
     Description string
