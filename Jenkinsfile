@@ -30,6 +30,7 @@ pipeline {
                 )]) {
                     sh 'mkdir -p ~/.ssh && ssh-keyscan -H target >> ~/.ssh/known_hosts'
                     sh 'scp -i $SSH_KEY app/main $SSH_USER@target:~'
+                    sh 'ssh -i $SSH_KEY $SSH_USER@target "sudo systemctl restart main.service"'
                 }
             }
         }
