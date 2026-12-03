@@ -17,15 +17,14 @@ pipeline {
         stage('Build') {
             steps {
                 dir('app') {
-                    sh "go build -o myapp ."
+                    sh "go build -o main ."
                 }
             }
         }
         stage('Deploy') {
             steps {
-                sh 'scp main laborant@target:~'
-                }
+                sh 'scp app/main laborant@target:~'
+            }
         }
-
     }
 }
