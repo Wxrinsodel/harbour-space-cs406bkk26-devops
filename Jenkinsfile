@@ -21,5 +21,11 @@ pipeline {
                 }
             }
         }
+        stage('Deploy') {
+            steps {
+                sh 'scp main laborant@target:~'
+                }
+        }
+
     }
 }
