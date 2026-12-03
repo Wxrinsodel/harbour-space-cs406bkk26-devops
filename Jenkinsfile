@@ -28,9 +28,12 @@ pipeline {
                     keyFileVariable: 'SSH_KEY',
                     usernameVariable: 'SSH_USER'
                 )]) {
-                    sh 'mkdir -p ~/.ssh && ssh-keyscan -H target >> ~/.ssh/known_hosts'
-                    sh 'scp -i $SSH_KEY app/main $SSH_USER@target:~'
-                    sh 'ssh -i $SSH_KEY $SSH_USER@target "sudo systemctl restart main.service"'
+                    sh '''
+                        mkdir -p ~/.ssh && ssh-keyscan -H target >> ~/.ssh/known_hosts
+                        ssh -i $SSH_KEY $SSH_USER@target "sudo systemctl stop main.service"
+                        scp -i $SSH_KEY app/main $SSH_USER@target:~
+                        ssh -i $SSH_KEY $SSH_USER@target "sudo systemctl start main.service"
+                    '''
                 }
             }
         }
