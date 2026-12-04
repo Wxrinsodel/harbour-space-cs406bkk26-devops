@@ -1,0 +1,13 @@
+[Unit]
+Description=MyApp Go Service
+After=network.target
+
+[Service]
+Type=simple
+User=laborant
+WorkingDirectory=/home/laborant
+ExecStart=/home/laborant/main
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target
