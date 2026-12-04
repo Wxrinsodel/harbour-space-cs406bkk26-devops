@@ -30,7 +30,7 @@ pipeline {
                 )]) {
                     sh '''
                         mkdir -p ~/.ssh && ssh-keyscan -H target >> ~/.ssh/known_hosts
-                        ssh -i $SSH_KEY $SSH_USER@target "sudo systemctl stop myapp.service"
+                        ssh -i $SSH_KEY $SSH_USER@target "sudo systemctl stop myapp.service || true"
                         scp -i $SSH_KEY app/main $SSH_USER@target:~
                         ssh -i $SSH_KEY $SSH_USER@target "sudo systemctl start myapp.service"
                     '''
