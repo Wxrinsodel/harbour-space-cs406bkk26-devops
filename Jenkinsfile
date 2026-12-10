@@ -2,37 +2,29 @@ pipeline {
   agent any
 
   environment {
-    DOCKER_HUB_REPO = 'docker.io/warinsodel/cs406-app'
+    // Use an ephemeral ttl.sh image tag as required by the challenge
+    IMAGE = "ttl.sh/warinsodel-cs406-app-${BUILD_NUMBER}:2h"
   }
 
   stages {
     stage('Build Image') {
       steps {
-        sh "docker build -t ${DOCKER_HUB_REPO}:${BUILD_NUMBER} ."
+        sh "docker build -t ${IMAGE} ."
       }
     }
 
     stage('Push Image') {
       steps {
-        withCredentials([string(credentialsId: 'k8s-token', variable: 'K8S_TOKEN')]) {
-          withKubeConfig([credentialsId: 'k8s-token', serverUrl: 'https://kubernetes:6443']) {
-            sh 'kubectl apply -f pod.yaml'
-    }
-}
-        }
+        sh "docker push ${IMAGE}"
       }
     }
 
-    stage('Deploy to Docker VM') {
+    stage('Deploy to Kubernetes') {
       steps {
-        withCredentials([sshUserPrivateKey(credentialsId: 'target-ssh', keyFileVariable: 'SSH_KEY', usernameVariable: 'SSH_USER')]) {
-          sh """
-            ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o IdentitiesOnly=yes -i "\$SSH_KEY" "\$SSH_USER@docker" '
-              docker pull ${DOCKER_HUB_REPO}:${BUILD_NUMBER} &&
-              docker rm -f cs406-app || true &&
-              docker run -d --name cs406-app -p 4444:4444 ${DOCKER_HUB_REPO}:${BUILD_NUMBER}
-            '
-          """
+        // Update pod.yaml to use the newly built ttl.sh image tag, then apply
+        sh "sed -i 's|image:.*|image: ${IMAGE}|g' pod.yaml"
+        withKubeConfig([credentialsId: 'k8s-token', serverUrl: 'https://kubernetes:6443']) {
+          sh 'kubectl apply -f pod.yaml'
         }
       }
     }
