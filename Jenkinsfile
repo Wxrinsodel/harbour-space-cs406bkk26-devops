@@ -14,13 +14,11 @@ pipeline {
 
     stage('Push Image') {
       steps {
-        withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'HUB_USER', passwordVariable: 'HUB_TOKEN')]) {
-          sh '''
-            set +x
-            printf '%s' "$HUB_TOKEN" | docker login --username "$HUB_USER" --password-stdin
-            docker push "${DOCKER_HUB_REPO}:${BUILD_NUMBER}"
-            docker logout
-          '''
+        withCredentials([string(credentialsId: 'k8s-token', variable: 'K8S_TOKEN')]) {
+          withKubeConfig([credentialsId: 'k8s-token', serverUrl: 'https://kubernetes:6443']) {
+            sh 'kubectl apply -f pod.yaml'
+    }
+}
         }
       }
     }
