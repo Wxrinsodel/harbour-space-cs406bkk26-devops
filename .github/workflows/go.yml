@@ -20,12 +20,13 @@ jobs:
         run: go version
 
       - name: Build binary
+        working-directory: app
         run: go build -o main .
 
       - name: Upload a Build Artifact
         uses: actions/upload-artifact@v4
         with:
-          path: main
+          path: app/main
           retention-days: 1
 
       - name: Set up SSH key
@@ -37,4 +38,4 @@ jobs:
         run: ssh-keyscan -H ${{ vars.TARGET_HOST }} >> ~/.ssh/known_hosts
 
       - name: Deploy
-        run: scp main laborant@${{ vars.TARGET_HOST }}:~
+        run: scp app/main laborant@${{ vars.TARGET_HOST }}:~
