@@ -18,3 +18,23 @@ jobs:
 
       - name: Check Go version
         run: go version
+
+      - name: Build binary
+        run: go build -o main .
+
+      - name: Upload a Build Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          path: main
+          retention-days: 1
+
+      - name: Set up SSH key
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.TARGET_SSH_KEY }}
+
+      - name: Add target to known_hosts
+        run: ssh-keyscan -H ${{ vars.TARGET_HOST }} >> ~/.ssh/known_hosts
+
+      - name: Deploy
+        run: scp main laborant@${{ vars.TARGET_HOST }}:~
