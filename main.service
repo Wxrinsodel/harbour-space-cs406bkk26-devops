@@ -3,7 +3,7 @@ Description=CS406BKK application
 After=network.target
 
 [Service]
-ExecStart=/home/laborant/main
+ExecStart=/home/ubuntu/main
 Restart=on-failure
 
 [Install]
